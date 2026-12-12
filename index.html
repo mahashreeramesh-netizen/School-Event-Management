@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!-- EventSchool - School Event Management System
+     Free Web Development Internship task WD-SCH-005 (Data Alcott Systems)
+     Plain HTML + CSS + JavaScript, data kept in JS arrays + localStorage -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventSchool - School Event Management</title>
+  <meta name="description" content="Plan school events, register students and parents, manage schedules, volunteers, resources, budget and photos in one place.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // set the theme before the page paints so dark mode does not flash
+    try { if (localStorage.getItem('eventschool.theme') === 'dark') document.documentElement.dataset.mode = 'dark'; } catch (e) {}
+  </script>
+</head>
+<body>
+
+  <!-- ============ Login / Register ============ -->
+  <div id="login-screen" class="login" hidden>
+    <div class="login-board">
+      <div class="login-brand">
+        <span class="crest" id="login-crest"></span>
+        <div>
+          <strong>EventSchool</strong>
+          <small id="login-school">School Event Management</small>
+        </div>
+      </div>
+      <h1>Every school event, on one notice board.</h1>
+      <p class="login-sub">Plan the science fair, fill the sports day sign-up sheet, sort out volunteers and keep the budget honest - all from here.</p>
+      <div class="login-notes" id="login-notes"></div>
+    </div>
+
+    <div class="login-panel">
+      <div class="login-card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-auth-tab="signin" role="tab">Sign in</button>
+          <button class="tab" data-auth-tab="signup" role="tab">Create account</button>
+        </div>
+
+        <form id="signin-form" class="stack-form" novalidate>
+          <label>Email<input type="email" name="email" autocomplete="username" required placeholder="you@school.in"></label>
+          <label>Password
+            <span class="pw-wrap"><input type="password" name="password" autocomplete="current-password" required placeholder="Your password">
+            <button type="button" class="pw-eye" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></span>
+          </label>
+          <p class="form-error" id="signin-error" role="alert"></p>
+          <button class="btn primary block" type="submit">Sign in <i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+
+        <form id="signup-form" class="stack-form" hidden novalidate>
+          <label>Full name<input name="name" required placeholder="e.g. Priya Sharma"></label>
+          <label>Email<input type="email" name="email" required placeholder="you@school.in"></label>
+          <label>Phone (optional)<input name="phone" placeholder="+91"></label>
+          <label>Password<input type="password" name="password" required minlength="6" placeholder="At least 6 characters"></label>
+          <p class="hint"><i class="fa-solid fa-circle-info"></i> New accounts start as <b>Volunteer</b>. The admin can make you a coordinator.</p>
+          <p class="form-error" id="signup-error" role="alert"></p>
+          <button class="btn primary block" type="submit">Create my account</button>
+        </form>
+
+        <div class="demo-logins">
+          <p>Demo logins (click to fill)</p>
+          <div class="demo-row">
+            <button type="button" class="demo-chip" data-demo="admin@eventschool.in|admin123"><b>Admin</b><span>Principal</span></button>
+            <button type="button" class="demo-chip" data-demo="kavya@eventschool.in|coord123"><b>Coordinator</b><span>Kavya</span></button>
+            <button type="button" class="demo-chip" data-demo="arun@eventschool.in|vol123"><b>Volunteer</b><span>Arun</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Main app ============ -->
+  <div id="app" class="app" hidden>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar" aria-label="Main">
+      <div class="brand">
+        <span class="crest" id="side-crest"></span>
+        <div>
+          <strong>EventSchool</strong>
+          <small id="side-school"></small>
+        </div>
+      </div>
+      <div class="nav-links" id="nav-links"></div>
+      <div class="side-foot">
+        <span id="sync-badge" class="sync"><i class="dot"></i><span>Saved in this browser</span></span>
+      </div>
+    </nav>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+        <div class="top-title">
+          <h2 id="page-title">Dashboard</h2>
+          <span id="today-chip" class="today-chip"></span>
+        </div>
+        <div class="top-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="global-search" type="search" placeholder="Search events, people..." aria-label="Search" autocomplete="off">
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode" title="Dark mode"><i class="fa-solid fa-moon"></i></button>
+          <button class="icon-btn" id="bell-btn" aria-label="Notifications" title="Activity"><i class="fa-solid fa-bell"></i><span class="bell-dot" id="bell-dot" hidden></span></button>
+          <div class="user-menu">
+            <button class="avatar-btn" id="avatar-btn" aria-haspopup="true"><span class="avatar" id="top-avatar"></span><span class="who"><b id="top-name"></b><small id="top-role"></small></span><i class="fa-solid fa-chevron-down"></i></button>
+            <div class="dropdown" id="user-dropdown" hidden>
+              <a href="#profile"><i class="fa-solid fa-user"></i> My profile</a>
+              <button id="logout-btn"><i class="fa-solid fa-right-from-bracket"></i> Sign out</button>
+            </div>
+          </div>
+        </div>
+        <div class="activity-pop" id="activity-pop" hidden></div>
+      </header>
+
+      <!-- One section per module (the router shows one at a time) -->
+      <section id="dashboard" class="page" hidden></section>
+      <section id="events" class="page" hidden></section>
+      <section id="calendar" class="page" hidden></section>
+      <section id="create-event" class="page" hidden></section>
+      <section id="event-detail" class="page" hidden></section>
+      <section id="registrations" class="page" hidden></section>
+      <section id="check-in" class="page" hidden></section>
+      <section id="schedule" class="page" hidden></section>
+      <section id="resources" class="page" hidden></section>
+      <section id="volunteers" class="page" hidden></section>
+      <section id="my-tasks" class="page" hidden></section>
+      <section id="budget" class="page" hidden></section>
+      <section id="gallery" class="page" hidden></section>
+      <section id="feedback" class="page" hidden></section>
+      <section id="reports" class="page" hidden></section>
+      <section id="emails" class="page" hidden></section>
+      <section id="users" class="page" hidden></section>
+      <section id="profile" class="page" hidden></section>
+
+      <footer class="foot">EventSchool &middot; School Event Management System &middot; WD-SCH-005</footer>
+    </main>
+  </div>
+
+  <div id="loading" class="loading"><span class="crest" id="load-crest"></span><p>Opening the notice board...</p></div>
+  <div id="modal" class="modal" hidden></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/people.js"></script>
+  <script src="js/planning.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
