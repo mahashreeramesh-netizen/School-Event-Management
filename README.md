@@ -11,8 +11,8 @@ A web app for planning and running school events: create events, take registrati
 | **Company** | Data Alcott Systems – www.dataalcott.com |
 | **Internship** | Free Web Development Internship Online |
 | **Task link** | https://www.freeinternships.in/blog/ |
-| **Live website** | _add your GitHub Pages link here_ |
-| **Demo video (YouTube)** | _add your YouTube link here_ |
+| **Live website** | https://mahashreeramesh-netizen.github.io/School-Event-Management/ |
+| **Demo video (YouTube)** | https://youtu.be/JO2R0IymL8w |
 | **Database** | Not required (JavaScript arrays + localStorage) |
 
 ---
